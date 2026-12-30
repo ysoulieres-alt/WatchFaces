@@ -47,9 +47,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+        env:
+          CHECKOUT_REF: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$CHECKOUT_REF" \
+            "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
 
       - name: Resolve release parameters
         id: meta

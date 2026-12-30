@@ -6,8 +6,10 @@ export DEBIAN_FRONTEND=noninteractive
 # Target versions and paths
 BUILD_TOOLS_VERSION="36.0.0"
 BUNDLETOOL_VERSION="1.18.3"
+PUSH_VALIDATOR_VERSION="1.1.0-alpha01"
 WATCHFACE_RELEASE_BASE="https://github.com/google/watchface/releases/download/latest"
 BUNDLETOOL_URL="https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+PUSH_VALIDATOR_URL="https://dl.google.com/dl/android/maven2/com/google/android/wearable/watchface/validator/validator-push-cli/${PUSH_VALIDATOR_VERSION}/validator-push-cli-${PUSH_VALIDATOR_VERSION}.jar"
 
 ANDROID_SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
 WFF_TOOLS_DIR="${WFF_TOOLS_DIR:-$HOME/.local/share/wff-tools}"
@@ -77,6 +79,7 @@ download_if_missing "$WATCHFACE_RELEASE_BASE/memory-footprint.jar" "$WFF_TOOLS_D
 download_if_missing "$WATCHFACE_RELEASE_BASE/memory-footprint_LICENSE.txt" "$WFF_TOOLS_DIR/memory-footprint_LICENSE.txt"
 download_if_missing "$WATCHFACE_RELEASE_BASE/wff-xsd.zip" "$WFF_TOOLS_DIR/wff-xsd.zip"
 download_if_missing "$BUNDLETOOL_URL" "$WFF_TOOLS_DIR/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+download_if_missing "$PUSH_VALIDATOR_URL" "$WFF_TOOLS_DIR/validator-push-cli-${PUSH_VALIDATOR_VERSION}.jar"
 
 # Extract XSD schemas if not yet extracted
 if [[ ! -d "$XSD_DIR" ]] || [[ -z "$(ls -A "$XSD_DIR" 2>/dev/null || true)" ]]; then
@@ -91,6 +94,7 @@ fi
 write_wrapper "wff-validator" "wff-validator.jar"
 write_wrapper "wff-memory-footprint" "memory-footprint.jar"
 write_wrapper "bundletool" "bundletool-all-${BUNDLETOOL_VERSION}.jar"
+write_wrapper "wff-push-validator" "validator-push-cli-${PUSH_VALIDATOR_VERSION}.jar"
 echo "[ok] CLI wrappers ready in $LOCAL_BIN_DIR"
 
 # 4. Generate Android debug keystore if missing (for headless apksigner)
