@@ -22,10 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref }}
-          persist-credentials: false
+        env:
+          CHECKOUT_REF: ${{ github.head_ref || github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$CHECKOUT_REF" \
+            "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
