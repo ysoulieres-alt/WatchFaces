@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upload a signed Wear OS Watch Face Format AAB to Google Play Developer API.
 
-Targets Wear OS form-factor tracks (`wear:qa`, `wear:beta`, `wear:production`,
+Targets Wear OS form-factor tracks (`wear:internal`, `wear:beta`, `wear:production`,
 or `wear:<custom-closed-track-name>`).
 
 Authentication reads a Google Play service account JSON key from either
@@ -27,9 +27,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--aab", required=True, type=Path, help="Path to signed release .aab file")
     parser.add_argument(
         "--track",
-        default="wear:qa",
-        help="Target Play track (default: wear:qa for Wear OS Internal testing). "
-        "Examples: wear:qa, wear:beta, wear:production, wear:<closed-track-name>",
+        default="wear:internal",
+        help="Target Play track (default: wear:internal for Wear OS Internal testing). "
+        "Examples: wear:internal, wear:beta, wear:production, wear:<closed-track-name>",
     )
     parser.add_argument(
         "--status",
@@ -104,7 +104,7 @@ def main() -> None:
     if not args.allow_non_wear and not args.track.startswith("wear:"):
         sys.exit(
             f"[err] Track '{args.track}' is missing the 'wear:' prefix required for Wear OS tracks "
-            "(use wear:qa, wear:beta, wear:production, or wear:<closed-track-name>; "
+            "(use wear:internal, wear:beta, wear:production, or wear:<closed-track-name>; "
             "pass --allow-non-wear to override)."
         )
     if args.status == "inProgress":

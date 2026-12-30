@@ -9,9 +9,9 @@ on:
         default: internal
         type: string
       wear_track:
-        description: "Wear OS track: wear:qa, wear:beta, wear:production, or wear:<closed>"
+        description: "Wear OS track: wear:internal, wear:beta, wear:production, or wear:<closed>"
         required: true
-        default: wear:qa
+        default: wear:internal
         type: string
       status:
         description: Release status
@@ -64,7 +64,7 @@ jobs:
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" ]]; then
             echo "phone_track=internal" >> "$GITHUB_OUTPUT"
-            echo "wear_track=wear:qa" >> "$GITHUB_OUTPUT"
+            echo "wear_track=wear:internal" >> "$GITHUB_OUTPUT"
             echo "status=completed" >> "$GITHUB_OUTPUT"
             echo "notes=Release ${REF_NAME#*/}" >> "$GITHUB_OUTPUT"
           else

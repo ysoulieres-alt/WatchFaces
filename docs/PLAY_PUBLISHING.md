@@ -31,13 +31,13 @@ This repository includes a reusable Google Play Developer API uploader ([`script
    - **GitHub UI (recommended):** Open **Actions → Publish Wear OS Watch Face → Run workflow**, choose:
      - `face`: e.g., `aviator-1`
      - `track`:
-       - `wear:qa` — Internal testing
+       - `wear:internal` — Internal testing
        - `wear:beta` — Open testing
        - `wear:production` — Production
        - `wear:<track-name>` — Closed testing track (use the exact custom track name)
      - `status`: `completed` or `draft`
      - `release_notes`: optional `en-US` release notes
-   - **Git tag:** Push a tag formatted as `<face>/v<version>` (e.g., `aviator-1/v1.0.1`), which automatically publishes to `wear:qa` (Internal testing).
+   - **Git tag:** Push a tag formatted as `<face>/v<version>` (e.g., `aviator-1/v1.0.1`), which automatically publishes to `wear:internal` (Internal testing).
 
 ## Dry-Run Locally
 
@@ -45,7 +45,7 @@ This repository includes a reusable Google Play Developer API uploader ([`script
 python3 scripts/upload_to_play.py \
   --package com.aviator1 \
   --aab faces/aviator-1/build/aviator-1-release.aab \
-  --track wear:qa \
+  --track wear:internal \
   --release-name "1 (1.0.0)" \
   --release-notes "Initial release" \
   --dry-run

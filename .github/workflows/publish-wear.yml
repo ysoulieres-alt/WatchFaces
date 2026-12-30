@@ -9,9 +9,9 @@ on:
         default: aviator-1
         type: string
       track:
-        description: "Wear OS track: wear:qa (Internal), wear:beta (Open), wear:production, or wear:<closed-track-name>"
+        description: "Wear OS track: wear:internal (Internal), wear:beta (Open), wear:production, or wear:<closed-track-name>"
         required: true
-        default: wear:qa
+        default: wear:internal
         type: string
       status:
         description: Release status
@@ -71,7 +71,7 @@ jobs:
           if [[ "$EVENT_NAME" == "push" ]]; then
             FACE="${REF_NAME%%/*}"
             TAG_VER="${REF_NAME#*/}"
-            TRACK="wear:qa"
+            TRACK="wear:internal"
             STATUS="completed"
             NOTES="Release ${TAG_VER}"
             NO_REVIEW="false"
@@ -93,7 +93,7 @@ jobs:
             exit 1
           fi
           if [[ ! "$TRACK" =~ ^wear:.+ ]]; then
-            echo "::error::Track '$TRACK' must start with 'wear:' (e.g. wear:qa, wear:beta, wear:production, wear:<closed>)"
+            echo "::error::Track '$TRACK' must start with 'wear:' (e.g. wear:internal, wear:beta, wear:production, wear:<closed>)"
             exit 1
           fi
 
