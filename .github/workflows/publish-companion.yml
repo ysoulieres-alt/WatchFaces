@@ -1,0 +1,191 @@
+name: Publish Companion App (WatchFaces Hub)
+
+on:
+  workflow_dispatch:
+    inputs:
+      phone_track:
+        description: "Phone track: internal, beta, production, or custom closed track"
+        required: true
+        default: internal
+        type: string
+      wear_track:
+        description: "Wear OS track: wear:qa, wear:beta, wear:production, or wear:<closed>"
+        required: true
+        default: wear:qa
+        type: string
+      status:
+        description: Release status
+        required: true
+        default: completed
+        type: choice
+        options:
+          - completed
+          - draft
+      release_notes:
+        description: Optional en-US release notes
+        required: false
+        default: ""
+        type: string
+  push:
+    tags:
+      - "companion/v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-companion
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish-companion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        env:
+          CHECKOUT_REF: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$CHECKOUT_REF" \
+            "https://x-access-token:${TOKEN}@github.com/${REPO}.git" .
+
+      - name: Resolve parameters
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          PHONE_TRACK: ${{ github.event.inputs.phone_track }}
+          WEAR_TRACK: ${{ github.event.inputs.wear_track }}
+          STATUS: ${{ github.event.inputs.status }}
+          NOTES: ${{ github.event.inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            echo "phone_track=internal" >> "$GITHUB_OUTPUT"
+            echo "wear_track=wear:qa" >> "$GITHUB_OUTPUT"
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "notes=Release ${REF_NAME#*/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "phone_track=${PHONE_TRACK}" >> "$GITHUB_OUTPUT"
+            echo "wear_track=${WEAR_TRACK}" >> "$GITHUB_OUTPUT"
+            echo "status=${STATUS}" >> "$GITHUB_OUTPUT"
+            {
+              echo "notes<<__NOTES_EOF__"
+              printf '%s\n' "$NOTES"
+              echo "__NOTES_EOF__"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify required secrets
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_STORE_PASS: ${{ secrets.UPLOAD_STORE_PASS }}
+          UPLOAD_KEY_PASS: ${{ secrets.UPLOAD_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]] || missing+=(PLAY_SERVICE_ACCOUNT_JSON)
+          [[ -n "$UPLOAD_KEYSTORE_BASE64" ]] || missing+=(UPLOAD_KEYSTORE_BASE64)
+          [[ -n "$UPLOAD_KEY_ALIAS" ]] || missing+=(UPLOAD_KEY_ALIAS)
+          [[ -n "$UPLOAD_STORE_PASS" ]] || missing+=(UPLOAD_STORE_PASS)
+          [[ -n "$UPLOAD_KEY_PASS" ]] || missing+=(UPLOAD_KEY_PASS)
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing required GitHub repository secret(s): ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK 36 and WFF tools
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          ANDROID_HOME="$ANDROID_HOME" bash scripts/setup-env.sh
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "WFF_TOOLS_DIR=$HOME/.local/share/wff-tools" >> "$GITHUB_ENV"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+
+      - name: Install Google Play API dependencies
+        run: python3 -m pip install --no-cache-dir -r scripts/requirements-play.txt
+
+      - name: Decode upload keystore
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          chmod 600 "$RUNNER_TEMP/upload.jks"
+          echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build catalog and signed release AABs
+        env:
+          KEY_ENV: /dev/null
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_STORE_PASS: ${{ secrets.UPLOAD_STORE_PASS }}
+          UPLOAD_KEY_PASS: ${{ secrets.UPLOAD_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          python3 companion/tools/build_catalog.py
+          chmod +x companion/gradlew
+          ./companion/gradlew -p companion :phone:bundleRelease :wear:bundleRelease --no-daemon
+
+      - name: Upload Phone AAB to Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PHONE_TRACK: ${{ steps.meta.outputs.phone_track }}
+          STATUS: ${{ steps.meta.outputs.status }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            --package com.ysoulieres.watchfaceshub
+            --aab companion/phone/build/outputs/bundle/release/phone-release.aab
+            --track "$PHONE_TRACK"
+            --allow-non-wear
+            --status "$STATUS"
+          )
+          [[ -n "$NOTES" ]] && ARGS+=(--release-notes "$NOTES")
+          python3 scripts/upload_to_play.py "${ARGS[@]}"
+
+      - name: Upload Wear OS AAB to Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          WEAR_TRACK: ${{ steps.meta.outputs.wear_track }}
+          STATUS: ${{ steps.meta.outputs.status }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            --package com.ysoulieres.watchfaceshub
+            --aab companion/wear/build/outputs/bundle/release/wear-release.aab
+            --track "$WEAR_TRACK"
+            --status "$STATUS"
+          )
+          [[ -n "$NOTES" ]] && ARGS+=(--release-notes "$NOTES")
+          python3 scripts/upload_to_play.py "${ARGS[@]}"
+
+      - name: Clean up upload keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
