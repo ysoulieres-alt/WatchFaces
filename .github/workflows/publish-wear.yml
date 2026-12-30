@@ -1,0 +1,222 @@
+name: Publish Wear OS Watch Face
+
+on:
+  workflow_dispatch:
+    inputs:
+      face:
+        description: Watch face folder name under faces/
+        required: true
+        default: aviator-1
+        type: string
+      track:
+        description: "Wear OS track: wear:qa (Internal), wear:beta (Open), wear:production, or wear:<closed-track-name>"
+        required: true
+        default: wear:qa
+        type: string
+      status:
+        description: Release status
+        required: true
+        default: completed
+        type: choice
+        options:
+          - completed
+          - draft
+      release_notes:
+        description: Optional en-US release notes
+        required: false
+        default: ""
+        type: string
+      changes_not_sent_for_review:
+        description: Commit edit without sending changes for review immediately
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - "*/v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-wear-${{ github.event.inputs.face || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Resolve release parameters
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_FACE: ${{ github.event.inputs.face }}
+          INPUT_TRACK: ${{ github.event.inputs.track }}
+          INPUT_STATUS: ${{ github.event.inputs.status }}
+          INPUT_NOTES: ${{ github.event.inputs.release_notes }}
+          INPUT_NO_REVIEW: ${{ github.event.inputs.changes_not_sent_for_review }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            FACE="${REF_NAME%%/*}"
+            TAG_VER="${REF_NAME#*/}"
+            TRACK="wear:qa"
+            STATUS="completed"
+            NOTES="Release ${TAG_VER}"
+            NO_REVIEW="false"
+          else
+            FACE="$INPUT_FACE"
+            TRACK="$INPUT_TRACK"
+            STATUS="$INPUT_STATUS"
+            NOTES="$INPUT_NOTES"
+            NO_REVIEW="${INPUT_NO_REVIEW:-false}"
+          fi
+
+          if [[ ! "$FACE" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "::error::Invalid face name: '$FACE'"
+            exit 1
+          fi
+          MANIFEST="faces/${FACE}/AndroidManifest.xml"
+          if [[ ! -f "$MANIFEST" ]]; then
+            echo "::error::Manifest not found: $MANIFEST"
+            exit 1
+          fi
+          if [[ ! "$TRACK" =~ ^wear:.+ ]]; then
+            echo "::error::Track '$TRACK' must start with 'wear:' (e.g. wear:qa, wear:beta, wear:production, wear:<closed>)"
+            exit 1
+          fi
+
+          python3 - "$MANIFEST" <<'PY' >> "$GITHUB_OUTPUT"
+          import sys, xml.etree.ElementTree as ET
+          ns = {"android": "http://schemas.android.com/apk/res/android"}
+          root = ET.parse(sys.argv[1]).getroot()
+          pkg = root.attrib["package"]
+          ver_name = root.attrib.get("{http://schemas.android.com/apk/res/android}versionName", "")
+          ver_code = root.attrib.get("{http://schemas.android.com/apk/res/android}versionCode", "")
+          wff_ver = ""
+          for prop in root.findall("./application/property"):
+              if prop.attrib.get("{http://schemas.android.com/apk/res/android}name") == "com.google.wear.watchface.format.version":
+                  wff_ver = prop.attrib.get("{http://schemas.android.com/apk/res/android}value", "")
+          print(f"package={pkg}")
+          print(f"version_name={ver_name}")
+          print(f"version_code={ver_code}")
+          print(f"wff_version={wff_ver}")
+          PY
+
+          echo "face=${FACE}" >> "$GITHUB_OUTPUT"
+          echo "track=${TRACK}" >> "$GITHUB_OUTPUT"
+          echo "status=${STATUS}" >> "$GITHUB_OUTPUT"
+          echo "no_review=${NO_REVIEW}" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<__NOTES_EOF__"
+            printf '%s\n' "$NOTES"
+            echo "__NOTES_EOF__"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Verify required secrets
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_STORE_PASS: ${{ secrets.UPLOAD_STORE_PASS }}
+          UPLOAD_KEY_PASS: ${{ secrets.UPLOAD_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]] || missing+=(PLAY_SERVICE_ACCOUNT_JSON)
+          [[ -n "$UPLOAD_KEYSTORE_BASE64" ]] || missing+=(UPLOAD_KEYSTORE_BASE64)
+          [[ -n "$UPLOAD_KEY_ALIAS" ]] || missing+=(UPLOAD_KEY_ALIAS)
+          [[ -n "$UPLOAD_STORE_PASS" ]] || missing+=(UPLOAD_STORE_PASS)
+          [[ -n "$UPLOAD_KEY_PASS" ]] || missing+=(UPLOAD_KEY_PASS)
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing required GitHub repository secret(s): ${missing[*]}. See docs/PLAY_PUBLISHING.md."
+            exit 1
+          fi
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Android SDK components and WFF CLI tools
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          ANDROID_HOME="$ANDROID_HOME" bash scripts/setup-env.sh
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "WFF_TOOLS_DIR=$HOME/.local/share/wff-tools" >> "$GITHUB_ENV"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+
+      - name: Install Google Play API dependencies
+        run: python3 -m pip install --no-cache-dir -r scripts/requirements-play.txt
+
+      - name: Decode upload keystore
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          chmod 600 "$RUNNER_TEMP/upload.jks"
+
+      - name: Validate, build, and sign AAB
+        env:
+          FACE: ${{ steps.meta.outputs.face }}
+          KEY_ENV: /dev/null
+          UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.jks
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_STORE_PASS: ${{ secrets.UPLOAD_STORE_PASS }}
+          UPLOAD_KEY_PASS: ${{ secrets.UPLOAD_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          bash "faces/${FACE}/tools/build_aab.sh"
+
+      - name: Upload AAB to Google Play
+        env:
+          FACE: ${{ steps.meta.outputs.face }}
+          PKG: ${{ steps.meta.outputs.package }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          TRACK: ${{ steps.meta.outputs.track }}
+          STATUS: ${{ steps.meta.outputs.status }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+          NO_REVIEW: ${{ steps.meta.outputs.no_review }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          AAB_PATH="faces/${FACE}/build/${FACE}-release.aab"
+          ARGS=(
+            --package "$PKG"
+            --aab "$AAB_PATH"
+            --track "$TRACK"
+            --status "$STATUS"
+            --release-name "${VERSION_CODE} (${VERSION_NAME})"
+          )
+          if [[ -n "$NOTES" ]]; then
+            ARGS+=(--release-notes "$NOTES")
+          fi
+          if [[ "$NO_REVIEW" == "true" ]]; then
+            ARGS+=(--changes-not-sent-for-review)
+          fi
+          python3 scripts/upload_to_play.py "${ARGS[@]}"
+
+      - name: Clean up upload keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
