@@ -5,13 +5,13 @@ Wear OS Watch Face Format (WFF v4 / API 36) chronograph watch face inspired by c
 ## Features
 - **E6B circular slide rule**: Brushed silver outer logarithmic scale paired with a matte black inner scale (`MPH`, `KM`, `STAT`, `NAUT`).
 - **Original Aviator 1 dial**: Rose-gold winged chevron emblem, applied faceted silver baton indices (double baton at 12), and `WEAR OS` flanking the 6 o'clock baton.
-- **Three cream-ivory snailed panda subdials**:
-  - **9 o'clock (`BAT`)**: Live battery percentage (`0–100%`)
-  - **3 o'clock (`STEP`)**: Daily step goal progress (`0–100%`)
-  - **6 o'clock (`24H` + Date)**: 24-hour GMT-style indicator with recessed `[DAY]` date aperture
+- **Three customizable cream-ivory snailed panda subdial complications** (`RANGED_VALUE`, `GOAL_PROGRESS`, `SHORT_TEXT`, `MONOCHROMATIC_IMAGE`, `SMALL_IMAGE`, `EMPTY`):
+  - **9 o'clock (`Left Subdial`, slot 1)**: Defaults to **Battery** (`WATCH_BATTERY`, `RANGED_VALUE` arc tinted by active accent theme)
+  - **3 o'clock (`Right Subdial`, slot 2)**: Defaults to **Steps** (`STEP_COUNT`, `SHORT_TEXT`; also renders accent progress arc for `GOAL_PROGRESS` / `RANGED_VALUE` providers)
+  - **6 o'clock (`Bottom Subdial`, slot 3)**: Defaults to **Day & Date** (`DAY_AND_DATE`, `SHORT_TEXT`; retains muted readout in Ambient mode)
 - **Mechanical 5 Hz sweeping second hand** with white triangular arrow tip and circular counterweight ring.
-- **4 Accent Color Themes** (`Classic Crimson`, `Aviation Amber`, `Ice Blue`, `Racing Green`) via WFF `ColorConfiguration`.
-- **OLED-safe Ambient (AOD) mode** with muted baton indices, dim hands, and minimal date display.
+- **4 Accent Color Themes** (`Classic Crimson`, `Aviation Amber`, `Ice Blue`, `Racing Green`) via WFF `ColorConfiguration` (tints both the sweeping second hand and complication gauge arcs).
+- **OLED-safe Ambient (AOD) mode** with muted baton indices, dim hands, and minimal bottom complication text.
 
 ## Regenerate Assets
 

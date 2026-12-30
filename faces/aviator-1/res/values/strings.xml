@@ -6,4 +6,7 @@
     <string name="accent_amber">Aviation Amber</string>
     <string name="accent_blue">Ice Blue</string>
     <string name="accent_green">Racing Green</string>
+    <string name="comp_left_name">Left Subdial</string>
+    <string name="comp_right_name">Right Subdial</string>
+    <string name="comp_bottom_name">Bottom Subdial</string>
 </resources>

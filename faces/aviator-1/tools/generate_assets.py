@@ -530,69 +530,15 @@ def draw_snailed_subdial(
 
     # Fine outer circular ring
     tr = f(r_l - 3.2)
-    d.ellipse((sc - tr, sc - tr, sc + tr, sc + tr), outline=(28, 30, 32, 220), width=max(1, fi(0.55)))
+    d.ellipse((sc - tr, sc - tr, sc + tr, sc + tr), outline=(28, 30, 32, 195), width=max(1, fi(0.55)))
 
-    if mode in ("battery", "steps"):
-        # 20 ticks (every 5%); major bold at 0, 25, 50, 75
-        for i in range(20):
-            ang = i * 18.0
-            major = i % 5 == 0
-            p1 = polar(sc, sc, f(r_l - 3.5), ang)
-            p2 = polar(sc, sc, f(r_l - (10.0 if major else 7.2)), ang)
-            d.line([p1, p2], fill=(18, 20, 22, 255), width=max(1, fi(1.4 if major else 0.8)))
-
-        f_num = load_font(FONT_BOLD, 8.8)
-        f_lbl = load_font(FONT_BOLD, 6.2)
-        draw_centered_text(d, "100", f_num, (18, 20, 22, 255), sc, sc - f(r_l - 17.5))
-        draw_centered_text(d, "25", f_num, (18, 20, 22, 255), sc + f(r_l - 17.5), sc)
-        draw_centered_text(d, "50", f_num, (18, 20, 22, 255), sc, sc + f(r_l - 17.5))
-        draw_centered_text(d, "75", f_num, (18, 20, 22, 255), sc - f(r_l - 17.5), sc)
-        label = "BAT" if mode == "battery" else "STEP"
-        draw_centered_text(d, label, f_lbl, (72, 74, 72, 235), sc, sc + f(14.0), tracking=f(0.9))
-
-    elif mode == "24h_date":
-        # 24 ticks (every hour); major at 0/6/12/18
-        for i in range(24):
-            ang = i * 15.0
-            major = i % 6 == 0
-            # Skip tick inside bottom date window cutout
-            if 10 <= i <= 14:
-                continue
-            p1 = polar(sc, sc, f(r_l - 3.5), ang)
-            p2 = polar(sc, sc, f(r_l - (10.0 if major else 7.0)), ang)
-            d.line([p1, p2], fill=(18, 20, 22, 255), width=max(1, fi(1.4 if major else 0.75)))
-
-        f_num = load_font(FONT_BOLD, 9.0)
-        f_lbl = load_font(FONT_BOLD, 6.0)
-        draw_centered_text(d, "24", f_num, (18, 20, 22, 255), sc, sc - f(r_l - 17.5))
-        draw_centered_text(d, "6", f_num, (18, 20, 22, 255), sc + f(r_l - 16.5), sc)
-        draw_centered_text(d, "18", f_num, (18, 20, 22, 255), sc - f(r_l - 17.5), sc)
-        draw_centered_text(d, "24H", f_lbl, (72, 74, 72, 235), sc, sc - f(13.5), tracking=f(0.8))
-
-        # Crisp recessed rectangular Date Window at bottom of 6 o'clock subdial
-        dw_cx = sc
-        dw_cy = sc + f(DATE_CENTER[1] - cy_l)
-        hw = f(DATE_W / 2.0)
-        hh = f(DATE_H / 2.0)
-        # Outer bevel frame
-        d.rectangle(
-            (dw_cx - hw - f(1.6), dw_cy - hh - f(1.6), dw_cx + hw + f(1.6), dw_cy + hh + f(1.6)),
-            fill=(152, 152, 148, 255),
-            outline=(58, 60, 62, 255),
-            width=max(1, fi(0.7)),
-        )
-        # Inner crisp white date plate
-        d.rectangle(
-            (dw_cx - hw, dw_cy - hh, dw_cx + hw, dw_cy + hh),
-            fill=(252, 252, 248, 255),
-            outline=(88, 90, 92, 255),
-            width=max(1, fi(0.6)),
-        )
-        # Subtle top inner shadow inside date aperture
-        d.rectangle(
-            (dw_cx - hw + f(0.5), dw_cy - hh + f(0.5), dw_cx + hw - f(0.5), dw_cy - hh + f(2.8)),
-            fill=(0, 0, 0, 26),
-        )
+    # Neutral precision chronograph ticks (24 ticks, bold cardinal marks at 12/3/6/9)
+    for i in range(24):
+        ang = i * 15.0
+        cardinal = i % 6 == 0
+        p1 = polar(sc, sc, f(r_l - 3.5), ang)
+        p2 = polar(sc, sc, f(r_l - (8.8 if cardinal else 6.2)), ang)
+        d.line([p1, p2], fill=(24, 26, 28, 225 if cardinal else 155), width=max(1, fi(1.25 if cardinal else 0.65)))
 
     px_x = int(round(f(cx_l) - box_s / 2.0))
     px_y = int(round(f(cy_l) - box_s / 2.0))
@@ -605,14 +551,14 @@ def make_dial_active() -> Image.Image:
     draw_slide_rules(canvas)
     draw_minute_track_and_batons(canvas, ambient=False)
     draw_winged_emblem(canvas, ambient=False)
-    draw_snailed_subdial(canvas, SUB_9, SUB_R, "battery")
-    draw_snailed_subdial(canvas, SUB_3, SUB_R, "steps")
-    draw_snailed_subdial(canvas, SUB_6, SUB_R, "24h_date")
+    draw_snailed_subdial(canvas, SUB_9, SUB_R, "complication")
+    draw_snailed_subdial(canvas, SUB_3, SUB_R, "complication")
+    draw_snailed_subdial(canvas, SUB_6, SUB_R, "complication")
     return canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
 
 
 def make_dial_ambient() -> Image.Image:
-    """Minimal OLED-safe ambient layer (transparent background, dim indices & date frame)."""
+    """Minimal OLED-safe ambient layer (transparent background, dim indices & wings)."""
     canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
     # Very faint outer dial ring for round-screen definition
@@ -620,15 +566,6 @@ def make_dial_ambient() -> Image.Image:
     draw.ellipse((CX - rr, CY - rr, CX + rr, CY + rr), outline=(42, 44, 48, 220), width=max(1, fi(0.8)))
     draw_minute_track_and_batons(canvas, ambient=True)
     draw_winged_emblem(canvas, ambient=True)
-
-    # Subtle date frame outline at 6 o'clock
-    dw_cx, dw_cy = f(DATE_CENTER[0]), f(DATE_CENTER[1])
-    hw, hh = f(DATE_W / 2.0), f(DATE_H / 2.0)
-    draw.rectangle(
-        (dw_cx - hw, dw_cy - hh, dw_cx + hw, dw_cy + hh),
-        outline=(78, 82, 88, 220),
-        width=max(1, fi(0.9)),
-    )
     return canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
 
 
@@ -824,9 +761,74 @@ def paste_rotated(base: Image.Image, layer: Image.Image, cx: float, cy: float, a
     base.alpha_composite(rot, (int(round(cx - rw / 2.0)), int(round(cy - rh / 2.0))))
 
 
+def draw_sample_complications(
+    out: Image.Image,
+    accent_rgb: tuple[int, int, int],
+    ambient: bool,
+    battery_pct: float = 78.0,
+    steps_text: str = "6,420",
+    day_name: str = "TUE",
+    day_num: str = "29",
+) -> None:
+    """Render sample live complication states matching the WFF ComplicationSlot layouts."""
+    if ambient:
+        # Subtle muted bottom complication text in ambient mode
+        d = ImageDraw.Draw(out)
+        f_amb_val = ImageFont.truetype(FONT_BOLD, 16)
+        f_amb_ttl = ImageFont.truetype(FONT_BOLD, 9)
+        draw_centered_text(d, day_num, f_amb_val, (124, 128, 134, 230), SUB_6[0], SUB_6[1] - 5)
+        draw_centered_text(d, day_name, f_amb_ttl, (90, 94, 100, 210), SUB_6[0], SUB_6[1] + 10)
+        return
+
+    # Supersample complication overlay at 2x for crisp arcs & icons
+    ov = Image.new("RGBA", (SIZE * 2, SIZE * 2), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+
+    def c_pt(pt_l: tuple[float, float]) -> tuple[float, float]:
+        return (pt_l[0] * 2.0, pt_l[1] * 2.0)
+
+    def draw_arc_gauge(center_l: tuple[float, float], pct: float) -> None:
+        cx2, cy2 = c_pt(center_l)
+        r2 = 34.0 * 2.0
+        bbox = (cx2 - r2, cy2 - r2, cx2 + r2, cy2 + r2)
+        od.arc(bbox, start=-90, end=270, fill=(196, 194, 185, 255), width=9)
+        sweep = max(0.0, min(100.0, pct)) * 3.6
+        od.arc(bbox, start=-90, end=-90 + sweep, fill=(*accent_rgb, 255), width=9)
+
+    f_val = ImageFont.truetype(FONT_BOLD, 34)
+    f_val_sm = ImageFont.truetype(FONT_BOLD, 30)
+    f_ttl = ImageFont.truetype(FONT_BOLD, 18)
+
+    # Slot 1 (9 o'clock): WATCH_BATTERY (RANGED_VALUE with accent arc)
+    draw_arc_gauge(SUB_9, battery_pct)
+    cx9, cy9 = c_pt(SUB_9)
+    # Crisp minimal battery icon above text
+    od.rounded_rectangle((cx9 - 14, cy9 - 38, cx9 + 11, cy9 - 23), radius=3, outline=(28, 30, 32, 235), width=3)
+    od.rectangle((cx9 - 10, cy9 - 34, cx9 + 5, cy9 - 27), fill=(*accent_rgb, 255))
+    od.rectangle((cx9 + 11, cy9 - 33, cx9 + 15, cy9 - 28), fill=(28, 30, 32, 235))
+    draw_centered_text(od, f"{int(battery_pct)}%", f_val, (20, 22, 24, 255), cx9, cy9 + 3)
+    draw_centered_text(od, "BAT", f_ttl, (86, 88, 84, 235), cx9, cy9 + 31)
+
+    # Slot 2 (3 o'clock): STEP_COUNT (GOAL_PROGRESS / SHORT_TEXT with subtle arc)
+    draw_arc_gauge(SUB_3, 64.0)
+    cx3, cy3 = c_pt(SUB_3)
+    # Simple paired stride dots / chevrons icon
+    od.ellipse((cx3 - 10, cy3 - 40, cx3 - 1, cy3 - 26), fill=(28, 30, 32, 235))
+    od.ellipse((cx3 + 2, cy3 - 34, cx3 + 11, cy3 - 20), fill=(28, 30, 32, 235))
+    draw_centered_text(od, steps_text, f_val_sm, (20, 22, 24, 255), cx3, cy3 + 4)
+    draw_centered_text(od, "STEPS", f_ttl, (86, 88, 84, 235), cx3, cy3 + 31)
+
+    # Slot 3 (6 o'clock): DAY_AND_DATE (SHORT_TEXT)
+    cx6, cy6 = c_pt(SUB_6)
+    draw_centered_text(od, day_name, f_ttl, (*accent_rgb, 255), cx6, cy6 - 26)
+    draw_centered_text(od, day_num, ImageFont.truetype(FONT_BOLD, 48), (20, 22, 24, 255), cx6, cy6 + 6)
+    draw_centered_text(od, "DEC", f_ttl, (86, 88, 84, 235), cx6, cy6 + 34)
+
+    out.alpha_composite(ov.resize((SIZE, SIZE), Image.Resampling.LANCZOS))
+
+
 def render_preview(
     dial: Image.Image,
-    sub_hand: Image.Image,
     hour_hand: Image.Image,
     minute_hand: Image.Image,
     sec_needle: Image.Image | None,
@@ -837,22 +839,15 @@ def render_preview(
     minute: int = 9,
     second: float = 34.0,
     battery_pct: float = 78.0,
-    step_pct: float = 64.0,
     day: int = 29,
 ) -> Image.Image:
     out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 255))
     out.alpha_composite(dial)
-    draw = ImageDraw.Draw(out)
 
-    # Date numeral inside recessed date window (logical 450px space)
-    f_date = ImageFont.truetype(FONT_BOLD, 14)
-    date_col = (128, 132, 138, 255) if ambient else (20, 22, 24, 255)
-    draw_centered_text(draw, str(day), f_date, date_col, DATE_CENTER[0], DATE_CENTER[1])
-
-    if not ambient:
-        paste_rotated(out, sub_hand, SUB_9[0], SUB_9[1], battery_pct * 3.6)
-        paste_rotated(out, sub_hand, SUB_3[0], SUB_3[1], step_pct * 3.6)
-        paste_rotated(out, sub_hand, SUB_6[0], SUB_6[1], ((hour % 24) + minute / 60.0) * 15.0)
+    draw_sample_complications(
+        out, accent_rgb=accent_rgb, ambient=ambient,
+        battery_pct=battery_pct, steps_text="6,420", day_name="TUE", day_num=str(day),
+    )
 
     hour_angle = ((hour % 12) + minute / 60.0 + second / 3600.0) * 30.0
     minute_angle = (minute + second / 60.0) * 6.0
@@ -886,9 +881,10 @@ def main() -> None:
     dial_ambient = make_dial_ambient()
     dial_ambient.save(DRAWABLE_NODPI / "dial_ambient.png", optimize=True)
 
-    print("Generating subdial_hand.png...")
-    sub_hand = make_subdial_hand()
-    sub_hand.save(DRAWABLE_NODPI / "subdial_hand.png", optimize=True)
+    # Clean up unused subdial_hand.png if left from earlier version
+    old_sub = DRAWABLE_NODPI / "subdial_hand.png"
+    if old_sub.exists():
+        old_sub.unlink()
 
     print("Generating main hands...")
     hour_hand = make_baton_hand(36, 268, tip_len=108.0, tail_len=21.0, half_w=5.8, lume_w=2.3, ambient=False)
@@ -906,7 +902,7 @@ def main() -> None:
 
     print("Generating preview.png (10:09:34, Classic Crimson)...")
     preview = render_preview(
-        dial_active, sub_hand, hour_hand, minute_hand, sec_needle, sec_tip,
+        dial_active, hour_hand, minute_hand, sec_needle, sec_tip,
         accent_rgb=(223, 34, 41), ambient=False,
     )
     preview.save(DRAWABLE / "preview.png", optimize=True)
@@ -917,7 +913,7 @@ def main() -> None:
     preview.save(previews_dir / "active_crimson.png")
 
     amb_preview = render_preview(
-        dial_ambient, sub_hand, hour_hand_amb, minute_hand_amb, None, None,
+        dial_ambient, hour_hand_amb, minute_hand_amb, None, None,
         ambient=True,
     )
     amb_preview.save(previews_dir / "ambient.png")
@@ -931,7 +927,6 @@ def main() -> None:
     ]
     sheet = Image.new("RGBA", (940, 940), (14, 15, 18, 255))
     sd = ImageDraw.Draw(sheet)
-    f_cap = load_font(FONT_BOLD, 4.0)  # tiny? use direct size below
     f_cap = ImageFont.truetype(FONT_BOLD, 18)
     for idx, (label, rgb) in enumerate(themes):
         col_i = idx % 2
@@ -939,8 +934,8 @@ def main() -> None:
         ox = 15 + col_i * 460
         oy = 15 + row_i * 460
         tile = render_preview(
-            dial_active, sub_hand, hour_hand, minute_hand, sec_needle, sec_tip,
-            accent_rgb=rgb, ambient=False, second=34.0 + idx * 0.0,
+            dial_active, hour_hand, minute_hand, sec_needle, sec_tip,
+            accent_rgb=rgb, ambient=False,
         )
         tile_s = tile.resize((420, 420), Image.Resampling.LANCZOS)
         sheet.alpha_composite(tile_s, (ox + 15, oy))
