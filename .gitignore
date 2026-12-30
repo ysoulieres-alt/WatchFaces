@@ -1,0 +1,32 @@
+# Build outputs
+build/
+out/
+dist/
+*.apk
+*.aab
+*.apks
+*.idsig
+
+# Android / Gradle
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys (never commit keystores or secrets)
+*.jks
+*.keystore
+signing.properties
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
