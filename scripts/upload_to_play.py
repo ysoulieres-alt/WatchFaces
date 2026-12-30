@@ -163,12 +163,21 @@ def main() -> None:
             release["name"] = f"v{version_code}"
 
         print(f"[3/4] Updating track '{args.track}' (status={args.status})...")
-        edits.tracks().update(
-            packageName=args.package,
-            editId=edit_id,
-            track=args.track,
-            body={"track": args.track, "releases": [release]},
-        ).execute()
+        try:
+            edits.tracks().update(
+                packageName=args.package,
+                editId=edit_id,
+                track=args.track,
+                body={"track": args.track, "releases": [release]},
+            ).execute()
+        except Exception:
+            try:
+                avail = edits.tracks().list(packageName=args.package, editId=edit_id).execute()
+                names = [t.get("track") for t in avail.get("tracks", [])]
+                print(f"[info] Available tracks for {args.package}: {names}", file=sys.stderr)
+            except Exception:
+                pass
+            raise
 
         print("[4/4] Committing edit...")
         commit_resp = edits.commit(
