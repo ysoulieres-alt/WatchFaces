@@ -1,4 +1,4 @@
-name: Publish Companion App (WatchFaces Hub)
+name: Publish Companion App (WatchFacerPro)
 
 on:
   workflow_dispatch:
@@ -160,7 +160,7 @@ jobs:
         run: |
           set -euo pipefail
           ARGS=(
-            --package com.ysoulieres.watchfaceshub
+            --package com.watchfacerpro
             --aab companion/phone/build/outputs/bundle/release/phone-release.aab
             --track "$PHONE_TRACK"
             --allow-non-wear
@@ -178,7 +178,7 @@ jobs:
         run: |
           set -euo pipefail
           ARGS=(
-            --package com.ysoulieres.watchfaceshub
+            --package com.watchfacerpro
             --aab companion/wear/build/outputs/bundle/release/wear-release.aab
             --track "$WEAR_TRACK"
             --status "$STATUS"

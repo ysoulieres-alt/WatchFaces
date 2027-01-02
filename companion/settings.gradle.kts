@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WatchFacesHub"
+rootProject.name = "WatchFacerPro"
 include(":phone", ":wear")

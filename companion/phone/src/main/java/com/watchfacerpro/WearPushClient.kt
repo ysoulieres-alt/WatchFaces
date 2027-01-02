@@ -1,4 +1,4 @@
-package com.ysoulieres.watchfaceshub
+package com.watchfacerpro
 
 import android.content.Context
 import android.content.Intent
@@ -31,7 +31,7 @@ data class WatchConnection(
 )
 
 object WearProtocol {
-    const val WEAR_CAPABILITY = "watchfaces_hub_wear"
+    const val WEAR_CAPABILITY = "watchfacerpro_wear"
     const val PATH_PUSH_APK = "/watchface/push_apk"
     const val PATH_PUSH_STATUS = "/watchface/push_status"
     const val PATH_OPEN_WATCH_APP = "/watchface/open_app"

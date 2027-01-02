@@ -1,4 +1,4 @@
-name: Build Companion App (WatchFaces Hub)
+name: Build Companion App (WatchFacerPro)
 
 on:
   workflow_dispatch:
@@ -107,7 +107,7 @@ jobs:
       - name: Upload built APKs & AABs as artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: watchfaces-hub-artifacts
+          name: watchfacerpro-artifacts
           retention-days: 14
           path: |
             companion/phone/build/outputs/apk/debug/phone-debug.apk

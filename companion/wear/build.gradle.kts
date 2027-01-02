@@ -28,11 +28,11 @@ val uploadSigning = loadUploadSigning()
 val hasUploadKey = uploadSigning["UPLOAD_KEYSTORE"]?.let { File(it).isFile } == true
 
 android {
-    namespace = "com.ysoulieres.watchfaceshub"
+    namespace = "com.watchfacerpro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ysoulieres.watchfaceshub"
+        applicationId = "com.watchfacerpro"
         minSdk = 36
         targetSdk = 36
         versionCode = 100001
@@ -63,16 +63,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
     }
 
     androidResources {
         noCompress += "apk"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

@@ -29,11 +29,11 @@ val uploadSigning = loadUploadSigning()
 val hasUploadKey = uploadSigning["UPLOAD_KEYSTORE"]?.let { File(it).isFile } == true
 
 android {
-    namespace = "com.ysoulieres.watchfaceshub"
+    namespace = "com.watchfacerpro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ysoulieres.watchfaceshub"
+        applicationId = "com.watchfacerpro"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -64,10 +64,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
     }
@@ -75,6 +71,12 @@ android {
     androidResources {
         // Store watch face APK payloads uncompressed for fast Data Layer streaming
         noCompress += "apk"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -90,6 +92,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
 
     implementation(libs.play.services.wearable)
+    implementation(libs.play.billing.ktx)
     implementation(libs.androidx.wear.remote.interactions)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)

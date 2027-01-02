@@ -2,7 +2,8 @@
 """Build Watch Face Push payload APKs & catalog metadata from faces/*/.
 
 Discovers every watch face under `<repo>/faces/<slug>/` containing
-`AndroidManifest.xml` and `res/raw/watchface.xml`, repackages each with the
+`AndroidManifest.xml` and `res/raw/watchface.xml`, reads optional `face.json`
+for store pricing/Play Billing product metadata, repackages each with the
 Watch Face Push package naming rule:
 
     <HUB_PACKAGE>.watchfacepush.<face_id>
@@ -24,14 +25,13 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
-HUB_PACKAGE = os.environ.get("HUB_PACKAGE", "com.ysoulieres.watchfaceshub")
-DEFAULT_FACE = os.environ.get("DEFAULT_FACE", "aviator-1")
+HUB_PACKAGE = os.environ.get("HUB_PACKAGE", "com.watchfacerpro")
+DEFAULT_FACE = os.environ.get("DEFAULT_FACE", "starter-classic")
 VALIDATOR_VERSION = "1.1.0-alpha01"
 
 COMPANION_ROOT = Path(__file__).resolve().parent.parent
@@ -103,6 +103,13 @@ def read_strings(strings_xml: Path) -> dict[str, str]:
     return out
 
 
+def read_face_meta(face_dir: Path) -> dict:
+    meta_file = face_dir / "face.json"
+    if not meta_file.is_file():
+        return {}
+    return json.loads(meta_file.read_text(encoding="utf-8"))
+
+
 def parse_manifest(manifest_path: Path, strings: dict[str, str]) -> dict[str, str | int]:
     root = ET.parse(manifest_path).getroot()
     ver_code = int(root.attrib.get(f"{ANDROID_NS}versionCode", "1"))
@@ -158,7 +165,13 @@ def build_face(
     wfp_pkg = f"{HUB_PACKAGE}.watchfacepush.{seg}"
     strings = read_strings(face_dir / "res" / "values" / "strings.xml")
     meta = parse_manifest(face_dir / "AndroidManifest.xml", strings)
-    display_name = str(meta["displayName"] or slug)
+    store_meta = read_face_meta(face_dir)
+    display_name = str(store_meta.get("displayName") or meta["displayName"] or slug)
+
+    is_paid = bool(store_meta.get("isPaid", False))
+    product_id = str(store_meta.get("productId", "")).strip()
+    if is_paid and not product_id:
+        raise ValueError(f"Paid watch face '{slug}' must define a non-empty productId in face.json")
 
     ks, alias, store_pass, key_pass = signing
     android_jar = sdk_dir / "platforms" / "android-36" / "android.jar"
@@ -240,6 +253,7 @@ def build_face(
         entry = {
             "slug": slug,
             "displayName": display_name,
+            "category": str(store_meta.get("category", "Watch Face")),
             "packageName": wfp_pkg,
             "versionCode": meta["versionCode"],
             "versionName": meta["versionName"],
@@ -250,11 +264,16 @@ def build_face(
             "sizeBytes": len(apk_bytes),
             "sha256": sha256,
             "validationToken": token,
-            "description": "Aviation circular slide-rule chronograph with 3 customizable panda subdials and 4 accent themes."
-            if slug == "aviator-1"
-            else f"{display_name} watch face for Wear OS 6+",
+            "isPaid": is_paid,
+            "productId": product_id,
+            "suggestedPrice": str(store_meta.get("suggestedPrice", "Free" if not is_paid else "$1.99")),
+            "isDefaultWearFace": bool(store_meta.get("isDefaultWearFace", slug == DEFAULT_FACE)),
+            "sortOrder": int(store_meta.get("sortOrder", 100)),
+            "description": str(store_meta.get("description", f"{display_name} watch face for Wear OS 6+")),
+            "features": list(store_meta.get("features", [])),
         }
-        print(f"[ok] {slug} -> {wfp_pkg} v{meta['versionName']} ({len(apk_bytes):,} bytes, token verified)")
+        tier = f"PAID ({product_id}, {entry['suggestedPrice']})" if is_paid else "FREE"
+        print(f"[ok] {slug} -> {wfp_pkg} v{meta['versionName']} [{tier}] ({len(apk_bytes):,} bytes, token verified)")
         return entry
 
 
@@ -286,15 +305,27 @@ def main() -> None:
         build_face(d, sdk_dir, aapt2, zipalign, apksigner, validator_jar, signing)
         for d in face_dirs
     ]
+    entries.sort(key=lambda e: (e["sortOrder"], e["displayName"].lower()))
 
     catalog = {
+        "appName": "WatchFacerPro",
         "hubPackage": HUB_PACKAGE,
         "faces": entries,
     }
     (PHONE_CATALOG_DIR / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
 
-    # Bundle the default watch face APK + token into the Wear OS bridge app
-    default_entry = next((e for e in entries if e["slug"] == DEFAULT_FACE), entries[0])
+    # Bundle a FREE default watch face APK + token into the Wear OS bridge app
+    # Never bundle a paid face as default_watchface.apk unless explicitly requested.
+    default_entry = next(
+        (e for e in entries if e["isDefaultWearFace"] and not e["isPaid"]),
+        next(
+            (e for e in entries if e["slug"] == DEFAULT_FACE),
+            next((e for e in entries if not e["isPaid"]), entries[0]),
+        ),
+    )
+    if default_entry["isPaid"]:
+        print(f"[warn] Default Wear OS watch face '{default_entry['slug']}' is marked paid.")
+
     shutil.copy2(PHONE_CATALOG_DIR / f"{default_entry['slug']}.apk", WEAR_ASSETS_DIR / "default_watchface.apk")
     wfp_xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <!-- Auto-generated by companion/tools/build_catalog.py -->
@@ -306,7 +337,7 @@ def main() -> None:
 </resources>
 """
     (WEAR_VALUES_DIR / "wfp_default.xml").write_text(wfp_xml, encoding="utf-8")
-    print(f"[done] Built catalog with {len(entries)} watch face(s). Default Wear face: {default_entry['slug']}")
+    print(f"[done] Built WatchFacerPro catalog with {len(entries)} watch face(s). Default Wear face: {default_entry['slug']}")
 
 
 if __name__ == "__main__":
