@@ -29,11 +29,11 @@ val uploadSigning = loadUploadSigning()
 val hasUploadKey = uploadSigning["UPLOAD_KEYSTORE"]?.let { File(it).isFile } == true
 
 android {
-    namespace = "com.ysoulieres.watchfaceshub"
+    namespace = "com.ysoulieres.watchfacerpro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ysoulieres.watchfaceshub"
+        applicationId = "com.ysoulieres.watchfacerpro"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -90,6 +90,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
 
     implementation(libs.play.services.wearable)
+    implementation(libs.play.billing.ktx)
     implementation(libs.androidx.wear.remote.interactions)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)

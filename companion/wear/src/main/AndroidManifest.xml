@@ -18,7 +18,7 @@
             android:name="com.google.android.wearable.standalone"
             android:value="false" />
 
-        <!-- Validation token generated for assets/default_watchface.apk (Aviator 1) -->
+        <!-- Validation token generated for assets/default_watchface.apk (Starter Classic — free default) -->
         <meta-data
             android:name="com.google.android.wearable.marketplace.DEFAULT_WATCHFACE_VALIDATION_TOKEN"
             android:value="@string/default_wf_token" />

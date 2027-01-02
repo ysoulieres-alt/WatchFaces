@@ -1,0 +1,16 @@
+{
+  "displayName": "Aviator 1",
+  "category": "Chronograph",
+  "isPaid": true,
+  "productId": "watchface_aviator_1",
+  "suggestedPrice": "$2.99",
+  "isDefaultWearFace": false,
+  "sortOrder": 10,
+  "description": "Aviation circular slide-rule chronograph with 3 customizable panda subdials, rose-gold winged emblem, 4 accent color themes, and OLED ambient mode.",
+  "features": [
+    "3 configurable complication subdials",
+    "4 accent themes (Crimson, Amber, Blue, Green)",
+    "Low-power OLED ambient mode",
+    "WFF v2 native Wear OS rendering"
+  ]
+}

@@ -1,4 +1,4 @@
-package com.ysoulieres.watchfaceshub
+package com.ysoulieres.watchfacerpro
 
 import android.content.Context
 import android.content.Intent
@@ -114,7 +114,7 @@ private fun WearBridgeScreen() {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "WATCHFACES HUB",
+            text = "WATCHFACERPRO",
             color = WearRoseGold,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
@@ -166,7 +166,7 @@ private fun WearBridgeScreen() {
                         RemoteActivityHelper(context).startRemoteActivity(intent, node?.id).await()
                         statusText = "Opened on phone"
                     }.onFailure {
-                        statusText = "Open hub on phone"
+                        statusText = "Open app on phone"
                     }
                 }
             },

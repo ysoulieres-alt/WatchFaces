@@ -1,4 +1,4 @@
-package com.ysoulieres.watchfaceshub
+package com.ysoulieres.watchfacerpro
 
 import android.content.BroadcastReceiver
 import android.content.Context

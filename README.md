@@ -1,28 +1,27 @@
-# WatchFaces
+# WatchFaces — WatchFacerPro
 
-Monorepo for Wear OS watch faces built with the **Watch Face Format (WFF)** XML specification (targeting WFF v2–v4 / Wear OS 5–6).
+Monorepo for **WatchFacerPro** (`com.ysoulieres.watchfacerpro`), an Android phone + Wear OS 6 **Watch Face Push** companion app with **Google Play Billing Library 9.2.1** in-app purchases, plus all native **Watch Face Format (WFF)** watch faces it distributes.
 
 ## Repository Layout
 
 ```text
+companion/               # WatchFacerPro multi-module Android app (:phone + :wear)
+  phone/                 # Phone storefront, Play Billing 9.2.1, Data Layer push client
+  wear/                  # Wear OS 6 Watch Face Push bridge (bundles free Starter Classic)
+  tools/                 # build_catalog.py, generate_brand_assets.py
+  store-listing/         # Play Store 512px icon, 1024x500 feature graphic, checklist
 faces/
-  <watch-face-name>/   # Individual Watch Face Format project
+  starter-classic/       # Free default watch face bundled with :wear
+  aviator-1/             # Purchasable chronograph (productId: watchface_aviator_1)
+scripts/                 # Toolchain setup & Google Play Developer API uploader
+.github/workflows/       # CI builds & automated Play Console publishing
 ```
 
-## Development Environment
-
-This repository uses `.agents/environment.json` and `scripts/setup-env.sh` to install and configure the headless WFF CLI toolchain:
-
-- **Android SDK Build-Tools 36.0.0** (`aapt2`, `zipalign`, `apksigner`) and preinstalled API 34–36 platforms
-- **Google Watch Face Format tools** (`~/.local/share/wff-tools/`):
-  - `wff-validator` (`wff-validator.jar`)
-  - `wff-memory-footprint` (`memory-footprint.jar`)
-  - WFF XSD schemas (`xsd/`, extracted from `wff-xsd.zip`)
-- **bundletool 1.18.3** (`bundletool`)
-- **Debug signing keystore** (`~/.android/debug.keystore`)
-
-Run setup manually:
+## Quick Start
 
 ```bash
 bash scripts/setup-env.sh
+python3 companion/tools/build_catalog.py
 ```
+
+See [`companion/README.md`](companion/README.md) and [`companion/store-listing/PLAY_STORE_CHECKLIST.md`](companion/store-listing/PLAY_STORE_CHECKLIST.md) to build and publish **WatchFacerPro** on the Google Play Store.

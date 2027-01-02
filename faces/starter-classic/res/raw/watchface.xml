@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+    <Metadata key="CLOCK_TYPE" value="ANALOG" />
+    <Metadata key="PREVIEW_TIME" value="10:09:35" />
+
+    <Scene backgroundColor="#ff000000">
+        <!-- Active matte obsidian dial with rose-gold baton indices -->
+        <PartImage x="0" y="0" width="450" height="450" name="dial_active">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Image resource="dial_bg" />
+        </PartImage>
+
+        <!-- Low-power OLED ambient dial -->
+        <PartImage x="0" y="0" width="450" height="450" alpha="0" name="dial_ambient">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+            <Image resource="dial_ambient" />
+        </PartImage>
+
+        <!-- Subtle date numeral -->
+        <PartText x="195" y="302" width="60" height="28">
+            <Variant mode="AMBIENT" target="alpha" value="140" />
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#ffe8b696">
+                    <Template>%s<Parameter expression="[DAY]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Analog hands -->
+        <AnalogClock x="0" y="0" width="450" height="450">
+            <HourHand resource="hour_hand" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+            </HourHand>
+            <MinuteHand resource="minute_hand" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+            </MinuteHand>
+            <SecondHand resource="second_hand" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Sweep frequency="15" />
+            </SecondHand>
+
+            <HourHand resource="hour_hand_ambient" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+            </HourHand>
+            <MinuteHand resource="minute_hand_ambient" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5" alpha="0">
+                <Variant mode="AMBIENT" target="alpha" value="255" />
+            </MinuteHand>
+        </AnalogClock>
+    </Scene>
+</WatchFace>

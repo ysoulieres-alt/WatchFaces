@@ -1,4 +1,4 @@
-package com.ysoulieres.watchfaceshub
+package com.ysoulieres.watchfacerpro
 
 import android.content.Context
 import android.content.Intent
@@ -23,7 +23,7 @@ import java.io.DataInputStream
 import java.io.File
 
 object WatchFacePrefs {
-    const val PREFS_NAME = "watchfaces_hub_prefs"
+    const val PREFS_NAME = "watchfacerpro_prefs"
     const val KEY_LAST_NAME = "last_name"
     const val KEY_LAST_PKG = "last_pkg"
     const val KEY_LAST_VER = "last_ver"
@@ -180,7 +180,7 @@ class WatchFacePushService : WearableListenerService() {
                 }
             }
 
-            return "$displayName installed! Open WatchFaces Hub on your watch or long-press the face picker to activate it."
+            return "$displayName installed! Open WatchFacerPro on your watch or long-press the face picker to activate it."
         }
     }
 }

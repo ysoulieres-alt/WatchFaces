@@ -1,0 +1,16 @@
+{
+  "displayName": "Starter Classic",
+  "category": "Minimal Analog",
+  "isPaid": false,
+  "productId": "",
+  "suggestedPrice": "Free",
+  "isDefaultWearFace": true,
+  "sortOrder": 1,
+  "description": "Clean obsidian and rose-gold analog watch face included free with WatchFacerPro. Push it anytime to verify your watch bridge connection.",
+  "features": [
+    "Free with WatchFacerPro",
+    "Crisp baton indices & sweeping second hand",
+    "Ultra-low-power OLED ambient mode",
+    "WFF v2 native Wear OS rendering"
+  ]
+}
