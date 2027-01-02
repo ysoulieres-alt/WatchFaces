@@ -1,6 +1,6 @@
 # WatchFaces — WatchFacerPro
 
-Monorepo for **WatchFacerPro** (`com.ysoulieres.watchfacerpro`), an Android phone + Wear OS 6 **Watch Face Push** companion app with **Google Play Billing Library 9.2.1** in-app purchases, plus all native **Watch Face Format (WFF)** watch faces it distributes.
+Monorepo for **WatchFacerPro** (`com.watchfacerpro`), an Android phone + Wear OS 6 **Watch Face Push** companion app with **Google Play Billing Library 9.2.1** in-app purchases, plus all native **Watch Face Format (WFF)** watch faces it distributes.
 
 ## Repository Layout
 

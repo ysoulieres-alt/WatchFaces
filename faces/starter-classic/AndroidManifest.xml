@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.ysoulieres.watchfacerpro.starterclassic"
+    package="com.watchfacerpro.starterclassic"
     android:versionCode="1"
     android:versionName="1.0.0">
 
@@ -22,6 +22,6 @@
             android:value="2" />
         <property
             android:name="com.google.wear.watchface.format.publisher"
-            android:value="ysoulieres-alt" />
+            android:value="WatchFacerPro" />
     </application>
 </manifest>

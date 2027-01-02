@@ -1,6 +1,6 @@
 # WatchFacerPro (Phone + Wear OS Companion App)
 
-Multi-module Android companion app (**`com.ysoulieres.watchfacerpro`**) built with **Jetpack Compose**, **Google Play Billing Library 9.2.1**, and **Wear OS 6 Watch Face Push** (`androidx.wear.watchfacepush:watchfacepush:1.0.0`).
+Multi-module Android companion app (**`com.watchfacerpro`**) built with **Jetpack Compose**, **Google Play Billing Library 9.2.1**, and **Wear OS 6 Watch Face Push** (`androidx.wear.watchfacepush:watchfacepush:1.0.0`).
 
 Users browse watch faces on their phone, purchase premium dials via Google Play In-App Billing (including **Aviator 1**), and **1-tap push** owned dials directly to their Wear OS 6+ watch.
 
@@ -50,7 +50,7 @@ bash scripts/setup-env.sh                 # ensures wff-push-validator is instal
 python3 companion/tools/build_catalog.py  # builds & validates all faces/*/
 ```
 
-This repackages each face as `com.ysoulieres.watchfacerpro.watchfacepush.<face>`, signs it (with `~/.android/aviator1-upload.env` or `UPLOAD_*` env vars if present, otherwise debug keystore), validates it with `validator-push-cli`, and updates:
+This repackages each face as `com.watchfacerpro.watchfacepush.<face>`, signs it (with `~/.android/aviator1-upload.env` or `UPLOAD_*` env vars if present, otherwise debug keystore), validates it with `validator-push-cli`, and updates:
 - `phone/src/main/assets/catalog/{catalog.json,*.apk,preview_*.png}`
 - `wear/src/main/assets/default_watchface.apk` + `wear/src/main/res/values/wfp_default.xml`
 
@@ -74,4 +74,4 @@ Outputs:
 
 ## 3. Publish on Google Play Store
 
-See [`store-listing/PLAY_STORE_CHECKLIST.md`](store-listing/PLAY_STORE_CHECKLIST.md) for the complete step-by-step Play Console checklist, including creating the `com.ysoulieres.watchfacerpro` app, uploading both form-factor AABs, configuring the **`watchface_aviator_1`** one-time product, and setting up license testers.
+See [`store-listing/PLAY_STORE_CHECKLIST.md`](store-listing/PLAY_STORE_CHECKLIST.md) for the complete step-by-step Play Console checklist, including creating the `com.watchfacerpro` app, uploading both form-factor AABs, configuring the **`watchface_aviator_1`** one-time product, and setting up license testers.

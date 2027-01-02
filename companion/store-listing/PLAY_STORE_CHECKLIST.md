@@ -2,7 +2,7 @@
 
 ## 1. App Identity
 - **App Name:** `WatchFacerPro`
-- **Package Name (`applicationId`):** `com.ysoulieres.watchfacerpro`
+- **Package Name (`applicationId`):** `com.watchfacerpro`
 - **Phone module (`:phone`):** `minSdk 26`, `targetSdk 36`, `versionCode 1`, `versionName 1.0.0`
 - **Wear OS module (`:wear`):** `minSdk 36` (Wear OS 6+), `targetSdk 36`, `versionCode 100001`, `versionName 1.0.0`
 - **Billing Library:** `com.android.billingclient:billing-ktx:9.2.1` (compliant through Aug 31, 2028)
@@ -23,7 +23,7 @@ Download `phone-release.aab` and `wear-release.aab` from **GitHub Actions → Bu
    - Switch the form factor / track dropdown to **Wear OS only**.
    - Create a release and upload **`wear-release.aab`** (`versionCode 100001`).
 
-> **Note:** Both `:phone` and `:wear` share the package name `com.ysoulieres.watchfacerpro` (required by the Wear OS Data Layer and multi-form-factor Play Store delivery). Keeping `:phone` at `1+` and `:wear` at `100001+` prevents `versionCode` collisions.
+> **Note:** Both `:phone` and `:wear` share the package name `com.watchfacerpro` (required by the Wear OS Data Layer and multi-form-factor Play Store delivery). Keeping `:phone` at `1+` and `:wear` at `100001+` prevents `versionCode` collisions.
 
 ## 4. Configure In-App Purchases (Aviator 1)
 Before users can buy Aviator 1 inside the app:

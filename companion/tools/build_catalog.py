@@ -30,7 +30,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
-HUB_PACKAGE = os.environ.get("HUB_PACKAGE", "com.ysoulieres.watchfacerpro")
+HUB_PACKAGE = os.environ.get("HUB_PACKAGE", "com.watchfacerpro")
 DEFAULT_FACE = os.environ.get("DEFAULT_FACE", "starter-classic")
 VALIDATOR_VERSION = "1.1.0-alpha01"
 

@@ -1,4 +1,4 @@
-package com.ysoulieres.watchfacerpro
+package com.watchfacerpro
 
 import android.content.Context
 import android.content.Intent

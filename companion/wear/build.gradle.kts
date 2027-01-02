@@ -28,11 +28,11 @@ val uploadSigning = loadUploadSigning()
 val hasUploadKey = uploadSigning["UPLOAD_KEYSTORE"]?.let { File(it).isFile } == true
 
 android {
-    namespace = "com.ysoulieres.watchfacerpro"
+    namespace = "com.watchfacerpro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ysoulieres.watchfacerpro"
+        applicationId = "com.watchfacerpro"
         minSdk = 36
         targetSdk = 36
         versionCode = 100001
